@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tippfehler
+  namespace: werkstatt
+spec:
+  serviceAccountName: agent-lesser
+  containers:
+    - name: tippfehler
+      image: python:3.13-slim
+      command: ["sleep", "infinity"]

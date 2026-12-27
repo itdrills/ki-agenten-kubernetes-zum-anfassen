@@ -24,6 +24,8 @@ Day 0 builds the cluster and sets both labels. The manifests rely on them.
 | `tag00` | Preparation | Ollama on CPU; the same question without a tool, with a tool and with a tool result. `frage-kaputt.json` is the broken one from the diagnosis task |
 | `tag01` | The first agent | the agent loop in about 75 lines, its deployment; `loesung/` adds a third tool, first with a weak and then with a better description |
 | `tag02` | MCP server | packages on a read-only volume, tool server `lager.py` with four tools, the agent as an MCP client, requests for `curl`; `falsche-menge.json` is rejected on purpose |
+| `tag03` | Identities | one ServiceAccount per role without a Kubernetes token, a minimal role, a one-hour token for a single audience; `zu-viel.yaml` grants too much on purpose, `falsch-kein-konto.yaml` is rejected on purpose |
+| `tag04` | Network policies | default deny, then DNS, tool server and model opened one by one; `lager-falsch.yaml` is too open on purpose |
 
 The course explains every file step by step; the files are there to compare, not as a ready-made setup. Names and comments
 are in German, as in the course.

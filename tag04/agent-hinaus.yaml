@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agent-hinaus
+  namespace: werkstatt
+spec:
+  podSelector:
+    matchLabels:
+      app: agent
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: lager
+      ports:
+        - {protocol: TCP, port: 8000}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: buero
+          podSelector:
+            matchLabels:
+              app: modell
+      ports:
+        - {protocol: TCP, port: 11434}

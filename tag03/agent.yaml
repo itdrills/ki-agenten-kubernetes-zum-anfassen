@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent
+  namespace: werkstatt
+spec:
+  selector:
+    matchLabels:
+      app: agent
+  template:
+    metadata:
+      labels:
+        app: agent
+    spec:
+      serviceAccountName: agent-leser
+      automountServiceAccountToken: false
+      nodeSelector:
+        itdrills.de/rolle: werkstatt
+      containers:
+        - name: agent
+          image: python:3.13-slim
+          command: ["sleep", "infinity"]
+          env:
+            - name: MODELL_URL
+              value: http://modell.buero:11434/api/chat
+            - name: WERKZEUG_URL
+              value: http://lager:8000/mcp
+            - name: PYTHONPATH
+              value: /pakete
+            - name: AGENT_MAX_RUNDEN
+              value: "5"
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - name: code
+              mountPath: /code
+            - name: pakete
+              mountPath: /pakete
+              readOnly: true
+            - name: ausweis
+              mountPath: /ausweis
+              readOnly: true
+      volumes:
+        - name: code
+          configMap:
+            name: agent-code
+        - name: pakete
+          persistentVolumeClaim:
+            claimName: pakete
+        - name: ausweis
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  audience: werkzeug-gateway
+                  expirationSeconds: 3600

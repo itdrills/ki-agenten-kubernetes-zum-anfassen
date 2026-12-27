@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hausmeister
+  namespace: werkstatt
+spec:
+  serviceAccountName: hausmeister
+  automountServiceAccountToken: true
+  nodeSelector:
+    itdrills.de/rolle: werkstatt
+  containers:
+    - name: hausmeister
+      image: python:3.13-slim
+      command: ["sleep", "infinity"]
+      volumeMounts:
+        - name: code
+          mountPath: /code
+  volumes:
+    - name: code
+      configMap:
+        name: ausweis-code

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: fremder
+  namespace: buero
+  labels:
+    app: fremder
+spec:
+  automountServiceAccountToken: false
+  nodeSelector:
+    itdrills.de/rolle: werkstatt
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: fremder
+      image: python:3.13-slim
+      command: ["sleep", "infinity"]
