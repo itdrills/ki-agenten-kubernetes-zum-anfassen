@@ -23,6 +23,7 @@ Day 0 builds the cluster and sets both labels. The manifests rely on them.
 |---|---|---|
 | `tag00` | Preparation | Ollama on CPU; the same question without a tool, with a tool and with a tool result. `frage-kaputt.json` is the broken one from the diagnosis task |
 | `tag01` | The first agent | the agent loop in about 75 lines, its deployment; `loesung/` adds a third tool, first with a weak and then with a better description |
+| `tag02` | MCP server | packages on a read-only volume, tool server `lager.py` with four tools, the agent as an MCP client, requests for `curl`; `falsche-menge.json` is rejected on purpose |
 
 The course explains every file step by step; the files are there to compare, not as a ready-made setup. Names and comments
 are in German, as in the course.
@@ -34,7 +35,7 @@ internet. The following chapters close these doors one by one. Use it only in th
 
 ## Versions (checked 2026-12-27)
 
-Ubuntu 24.04 · k3s v1.37.4+k3s1 · Helm 4.3.3 · Ollama 0.40.26 · Qwen3 1.7B
+Ubuntu 24.04 · k3s v1.37.4+k3s1 · Helm 4.3.3 · Ollama 0.40.26 · Qwen3 1.7B · MCP Python SDK 2.4.1
 
 Tested on x86-64 VMs.
 
