@@ -1,0 +1,29 @@
+{
+  "model": "qwen3:1.7b",
+  "stream": false,
+  "think": false,
+  "options": {"temperature": 0, "num_predict": 200},
+  "messages": [
+    {"role": "user", "content": "Wie viele Schrauben liegen in unserem Lager? Antworte in einem Satz."},
+    {"role": "assistant", "content": "", "tool_calls": [
+      {"function": {"name": "lagerbestand", "arguments": {"artikel": "Schrauben"}}}
+    ]},
+    {"role": "tool", "tool_name": "lagerbestand", "content": "Schrauben: 42 Stück"}
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "lagerbestand",
+        "description": "Liefert den aktuellen Bestand eines Artikels im Lager.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "artikel": {"type": "string", "description": "Name des Artikels"}
+          },
+          "required": ["artikel"]
+        }
+      }
+    }
+  ]
+}

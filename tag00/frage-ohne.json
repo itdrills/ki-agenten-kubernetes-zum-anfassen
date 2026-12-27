@@ -1,0 +1,9 @@
+{
+  "model": "qwen3:1.7b",
+  "stream": false,
+  "think": false,
+  "options": {"temperature": 0, "num_predict": 200},
+  "messages": [
+    {"role": "user", "content": "Wie viele Schrauben liegen in unserem Lager? Antworte in einem Satz."}
+  ]
+}

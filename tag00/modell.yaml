@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: modelle
+  namespace: buero
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: modell
+  namespace: buero
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: modell
+  template:
+    metadata:
+      labels:
+        app: modell
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        itdrills.de/rolle: modell
+      containers:
+      - name: ollama
+        image: ollama/ollama:0.40.26
+        env:
+        - {name: OLLAMA_KEEP_ALIVE, value: "-1"}
+        - {name: OLLAMA_CONTEXT_LENGTH, value: "4096"}
+        - {name: OLLAMA_NUM_PARALLEL, value: "1"}
+        ports:
+        - containerPort: 11434
+        readinessProbe:
+          httpGet: {path: /, port: 11434}
+          periodSeconds: 5
+        resources:
+          requests: {cpu: "2", memory: 3Gi}
+          limits: {memory: 6Gi}
+        volumeMounts:
+        - {name: modelle, mountPath: /root/.ollama}
+      volumes:
+      - name: modelle
+        persistentVolumeClaim:
+          claimName: modelle
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: modell
+  namespace: buero
+spec:
+  selector:
+    app: modell
+  ports:
+  - port: 11434
