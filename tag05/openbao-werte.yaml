@@ -1,0 +1,9 @@
+injector:
+  enabled: false
+server:
+  nodeSelector:
+    itdrills.de/rolle: modell
+  dataStorage:
+    size: 1Gi
+  standalone:
+    enabled: true

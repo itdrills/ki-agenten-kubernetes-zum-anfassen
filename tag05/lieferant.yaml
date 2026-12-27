@@ -1,0 +1,17 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: lieferant
+  namespace: werkstatt
+spec:
+  refreshInterval: 1m
+  secretStoreRef:
+    kind: SecretStore
+    name: schluesselkasten
+  target:
+    name: lieferant
+  data:
+    - secretKey: zugang
+      remoteRef:
+        key: lieferant
+        property: zugang
