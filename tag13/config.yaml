@@ -1,0 +1,50 @@
+mcp:
+  port: 3000
+  failureMode: failOpen
+  policies:
+    jwtAuth:
+      mode: strict
+      issuer: https://kubernetes.default.svc.cluster.local
+      audiences: [werkzeug-gateway]
+      jwks:
+        file: /etc/gateway/jwks.json
+    mcpAuthorization:
+      rules:
+        - 'jwt.sub == "system:serviceaccount:werkstatt:agent-leser" && mcp.tool.target == "lager" && mcp.tool.name in ["lagerbestand", "lieferzeit", "lagerplatz", "lieferschein"]'
+        - 'jwt.sub == "system:serviceaccount:werkstatt:agent-besteller" && mcp.tool.target == "lager" && mcp.tool.name in ["lagerbestand", "bestellung_anlegen"]'
+        - 'jwt.sub == "system:serviceaccount:werkstatt:agent-einkauf" && mcp.tool.target == "lager" && mcp.tool.name == "lieferzeit"'
+        - 'jwt.sub == "system:serviceaccount:werkstatt:agent-einkauf" && mcp.tool.target == "haendler" && mcp.tool.name == "preis"'
+        - 'jwt.sub == "system:serviceaccount:werkstatt:agent-rechner" && mcp.tool.target == "rechner" && mcp.tool.name == "python_ausfuehren"'
+    mcpGuardrails:
+      processors:
+        - kind: expression
+          methods:
+            tools/call: request
+          condition: 'mcp.params.name == "bestellung_anlegen" && int(mcp.params.arguments.menge) > 50'
+          reject: "Mehr als 50 Stück bestellt nur ein Mensch"
+        - kind: expression
+          methods:
+            tools/call: request
+          condition: 'mcp.params.name == "preis" && !(mcp.params.arguments.size() == 1 && mcp.params.arguments.artikel.matches("^[A-Za-zÄÖÜäöüß]{1,30}$"))'
+          reject: "Nach draußen geht nur ein einzelner Artikelname"
+  targets:
+    - name: lager
+      mcp:
+        host: http://lager:8000/mcp
+    - name: rechner
+      mcp:
+        host: http://rechner:8000/mcp
+    - name: haendler
+      mcp:
+        host: http://preise.haendler:8000/mcp
+frontendPolicies:
+  accessLog:
+    filter: 'mcp.methodName == "tools/call"'
+    add:
+      angaben: 'mcp.tool.arguments'
+  tracing:
+    host: collector.stundenbuero:4318
+    protocol: http
+    randomSampling: true
+    resources:
+      service.name: '"gateway"'

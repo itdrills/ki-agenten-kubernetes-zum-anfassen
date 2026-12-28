@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pakete-spuren
+  namespace: werkstatt
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      nodeSelector:
+        itdrills.de/rolle: werkstatt
+      containers:
+        - name: pip
+          image: python:3.13-slim
+          command:
+            - pip
+            - install
+            - --no-cache-dir
+            - --upgrade
+            - --target
+            - /pakete
+            - opentelemetry-sdk==1.46.2
+            - opentelemetry-exporter-otlp-proto-http==1.46.2
+          resources:
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - name: pakete
+              mountPath: /pakete
+      volumes:
+        - name: pakete
+          persistentVolumeClaim:
+            claimName: pakete

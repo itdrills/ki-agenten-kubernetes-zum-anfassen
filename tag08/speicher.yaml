@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: speicherfresser
+  namespace: werkstatt
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      nodeSelector:
+        itdrills.de/rolle: werkstatt
+      containers:
+        - name: fresser
+          image: python:3.13-slim
+          command: ["python", "-c", "x = [bytearray(50_000_000) for _ in range(20)]"]
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}

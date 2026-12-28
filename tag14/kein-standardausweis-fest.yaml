@@ -1,0 +1,19 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: kein-standardausweis
+spec:
+  validationActions: [Deny]
+  autogen:
+    validatingAdmissionPolicy:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [rbac.authorization.k8s.io]
+        apiVersions: [v1]
+        resources: [rolebindings, clusterrolebindings]
+        operations: [CREATE, UPDATE]
+  validations:
+    - expression: >-
+        object.?subjects.orValue([]).all(s, s.kind != "ServiceAccount" || s.name != "default")
+      message: "Der Ausweis default bekommt keine Rechte. Leg einen eigenen ServiceAccount an."

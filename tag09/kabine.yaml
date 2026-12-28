@@ -1,0 +1,46 @@
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxTemplate
+metadata:
+  name: kabine
+  namespace: werkstatt
+spec:
+  networkPolicyManagement: Managed
+  networkPolicy:
+    ingress:
+      - from:
+          - podSelector:
+              matchLabels:
+                app: gateway
+        ports:
+          - port: 8000
+  podTemplate:
+    spec:
+      runtimeClassName: gvisor
+      automountServiceAccountToken: false
+      containers:
+        - name: rechner
+          image: python:3.13-slim
+          command: ["python", "/code/rechner.py"]
+          env:
+            - name: PYTHONPATH
+              value: /pakete
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          volumeMounts:
+            - name: code
+              mountPath: /code
+            - name: pakete
+              mountPath: /pakete
+              readOnly: true
+      volumes:
+        - name: code
+          configMap:
+            name: rechner-code
+        - name: pakete
+          persistentVolumeClaim:
+            claimName: pakete
+            readOnly: true

@@ -1,0 +1,22 @@
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxClaim
+metadata:
+  name: auftrag-1
+  namespace: werkstatt
+spec:
+  warmPoolRef:
+    name: kabinen
+  additionalPodMetadata:
+    labels:
+      sandbox.users.io/ausgeliehen: "ja"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rechner
+  namespace: werkstatt
+spec:
+  selector:
+    sandbox.users.io/ausgeliehen: "ja"
+  ports:
+    - port: 8000

@@ -1,0 +1,19 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: tueren-bleiben-zu
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: werkstatt
+    resourceRules:
+      - apiGroups: [networking.k8s.io]
+        apiVersions: [v1]
+        resources: [networkpolicies]
+        resourceNames: [alles-zu]
+        operations: [UPDATE, DELETE]
+  validations:
+    - expression: "false"
+      message: "alles-zu bleibt. Wer eine Tür braucht, legt eine eigene Regel an."

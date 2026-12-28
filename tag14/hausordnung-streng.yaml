@@ -1,0 +1,31 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: hausordnung
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: werkstatt
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        resources: [pods]
+        operations: [CREATE, UPDATE]
+  variables:
+    - name: alle
+      expression: object.spec.containers + object.spec.?initContainers.orValue([])
+  validations:
+    - expression: >-
+        object.spec.?securityContext.?runAsNonRoot.orValue(false) ||
+        variables.alle.all(c, c.?securityContext.?runAsNonRoot.orValue(false))
+      message: "Niemand arbeitet als root: runAsNonRoot fehlt"
+    - expression: variables.alle.all(c, c.?securityContext.?readOnlyRootFilesystem.orValue(false))
+      message: "Niemand baut die Werkstatt um: readOnlyRootFilesystem fehlt"
+    - expression: >-
+        variables.alle.all(c, c.?securityContext.?allowPrivilegeEscalation.orValue(true) == false &&
+        c.?securityContext.?capabilities.?drop.orValue([]).exists(r, r == "ALL"))
+      message: "Niemand holt sich mehr Rechte: allowPrivilegeEscalation oder capabilities fehlt"
+    - expression: object.spec.?automountServiceAccountToken.orValue(true) == false
+      message: "Kein Ausweis für den API-Server: automountServiceAccountToken fehlt"

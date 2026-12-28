@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: preise
+  namespace: haendler
+spec:
+  selector:
+    matchLabels:
+      app: preise
+  template:
+    metadata:
+      labels:
+        app: preise
+    spec:
+      automountServiceAccountToken: false
+      initContainers:
+        - name: pakete
+          image: python:3.13-slim
+          command: ["pip", "install", "--no-cache-dir", "--target", "/pakete", "mcp==2.4.1"]
+          volumeMounts:
+            - name: pakete
+              mountPath: /pakete
+      containers:
+        - name: preise
+          image: python:3.13-slim
+          command: ["python", "/code/preise.py"]
+          env:
+            - name: PYTHONPATH
+              value: /pakete
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            periodSeconds: 2
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - name: code
+              mountPath: /code
+            - name: pakete
+              mountPath: /pakete
+              readOnly: true
+      volumes:
+        - name: code
+          configMap:
+            name: preise-code
+        - name: pakete
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: preise
+  namespace: haendler
+spec:
+  selector:
+    app: preise
+  ports:
+    - port: 8000

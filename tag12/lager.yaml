@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lager
+  namespace: werkstatt
+spec:
+  selector:
+    matchLabels:
+      app: lager
+  template:
+    metadata:
+      labels:
+        app: lager
+    spec:
+      serviceAccountName: lager
+      automountServiceAccountToken: false
+      nodeSelector:
+        itdrills.de/rolle: werkstatt
+      containers:
+        - name: lager
+          image: python:3.13-slim
+          command: ["python", "/code/lager.py"]
+          env:
+            - name: PYTHONPATH
+              value: /pakete
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://collector.stundenbuero:4318
+            - name: OTEL_SERVICE_NAME
+              value: lager
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            periodSeconds: 2
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - name: code
+              mountPath: /code
+            - name: pakete
+              mountPath: /pakete
+              readOnly: true
+            - name: geheim
+              mountPath: /geheim
+              readOnly: true
+            - name: scheine
+              mountPath: /scheine
+              readOnly: true
+      volumes:
+        - name: code
+          configMap:
+            name: lager-code
+        - name: pakete
+          persistentVolumeClaim:
+            claimName: pakete
+        - name: geheim
+          secret:
+            secretName: lieferant
+        - name: scheine
+          configMap:
+            name: lieferscheine
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lager
+  namespace: werkstatt
+spec:
+  selector:
+    app: lager
+  ports:
+    - port: 8000

@@ -1,0 +1,62 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: auftrag-eilig
+  namespace: werkstatt
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 4
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        art: agent
+    spec:
+      serviceAccountName: agent-leser
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      nodeSelector:
+        itdrills.de/rolle: werkstatt
+      containers:
+        - name: agent
+          image: python:3.13-slim
+          command: ["python", "/code/agent.py", "Wie lange dauert die Lieferung von Zangen?"]
+          env:
+            - name: MODELL_URL
+              value: http://modell.buero:11434/api/chat
+            - name: WERKZEUG_URL
+              value: http://gateway:3000/mcp
+            - name: PYTHONPATH
+              value: /pakete
+            - name: AGENT_MAX_RUNDEN
+              value: "5"
+            - name: AGENT_MAX_TOKENS
+              value: "4000"
+            - name: PYTHONUNBUFFERED
+              value: "1"
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - name: code
+              mountPath: /code
+            - name: pakete
+              mountPath: /pakete
+              readOnly: true
+            - name: ausweis
+              mountPath: /ausweis
+              readOnly: true
+      volumes:
+        - name: code
+          configMap:
+            name: auftrag-code
+        - name: pakete
+          persistentVolumeClaim:
+            claimName: pakete
+        - name: ausweis
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  audience: werkzeug-gateway
+                  expirationSeconds: 3600

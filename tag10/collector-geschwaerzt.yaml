@@ -1,0 +1,21 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+processors:
+  attributes/schwaerzen:
+    actions:
+      - key: auftrag.frage
+        action: delete
+exporters:
+  otlp_grpc:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [attributes/schwaerzen]
+      exporters: [otlp_grpc]
